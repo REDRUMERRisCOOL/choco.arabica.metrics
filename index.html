@@ -6,22 +6,22 @@
   <title>Choco Arabica — авторский шоколад и кофе</title>
   <meta name="description" content="Choco Arabica — авторский шоколад и кофе. Наши товары можно купить на Ozon, Wildberries и на нашем сайте.">
 
-  <!-- Google Analytics 4 (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-QFNEX3ZKPZ"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-QFNEX3ZKPZ');
+  <!-- Яндекс Метрика + цели по кнопкам (ozon_click, wb_click, site_click).
+       Цели нужно создать в интерфейсе Метрики: Настройка → Цели →
+       JavaScript-событие с этими идентификаторами. -->
+  <script type="text/javascript">
+    (function(m,e,t,r,i,k,a){
+        m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+        m[i].l=1*new Date();
+        for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+    })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=115170545', 'ym');
 
-    // Счётчик кликов по кнопкам маркетплейсов.
-    // Событие marketplace_click с параметром marketplace (ozon / wb / site).
-    // Чтобы клики считались конверсиями: GA4 → Администратор → События →
-    // найти marketplace_click → переключить «Пометить как ключевое событие».
-    function trackClick(marketplace) {
-      gtag('event', 'marketplace_click', { marketplace: marketplace });
-    }
+    ym(115170545, 'init', {ssr:true, webvisor:true, clickmap:true, referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+
+    function trackClick(target) { ym(115170545, 'reachGoal', target + '_click'); }
   </script>
+  <noscript><div><img src="https://mc.yandex.ru/watch/115170545" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
 
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
