@@ -63,8 +63,8 @@
     .del:hover { background: #f5c6c0; }
     .det { width: 28px; height: 28px; border: none; border-radius: 8px; background: #E1ECFF; color: #2B5CE6; font-size: .9rem; cursor: pointer; line-height: 1; margin-right: 6px; }
     .det:hover { background: #cbdcff; }
-    .copylink { display: none; margin-left: 8px; border: none; background: none; cursor: pointer; font-size: .8rem; color: #D2A679; }
-    tr.brow:hover .copylink { display: inline; }
+    .lnk { width: 28px; height: 28px; border: none; border-radius: 8px; background: #F5E9DC; font-size: .85rem; cursor: pointer; line-height: 1; margin-right: 6px; }
+    .lnk:hover { background: #D2A679; }
     .showMore { margin: 14px auto 0; display: block; }
     label.l2 { display: block; font-size: .85rem; font-weight: 600; margin: 0 0 6px; }
     .hint { font-size: .75rem; color: #9b8878; margin-top: 4px; }
@@ -189,6 +189,18 @@
       <div id="modalBody"></div>
       <div class="row" style="margin-top:16px;justify-content:flex-end">
         <button class="act" onclick="closeModal()">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модалка подтверждения удаления -->
+  <div class="modal" id="confirmModal" onclick="if(event.target===this)closeConfirm()">
+    <div class="box" style="max-width:420px">
+      <h2>Удаление блогера</h2>
+      <p id="confirmText" style="margin-bottom:20px"></p>
+      <div class="row" style="justify-content:flex-end">
+        <button class="act" style="background:#FCE8E6;color:#D93025" onclick="confirmDelete()">Удалить</button>
+        <button class="act" onclick="closeConfirm()">Отмена</button>
       </div>
     </div>
   </div>
@@ -377,9 +389,10 @@
     }
     function sorted(list) {
       const dir = state.sortDir === 'desc' ? -1 : 1;
+      const KEY = { arrivals: 'arr' }; // в объектах статистики поле называется arr
       const val = s => state.sortBy === 'name' ? s.b
         : state.sortBy === 'cr' ? (s.arr > 0 ? s.conv / s.arr : -1)
-        : s[state.sortBy];
+        : s[KEY[state.sortBy] || state.sortBy];
       return [...list].sort((a, b) => {
         const va = val(a), vb = val(b);
         if (typeof va === 'string') return va.localeCompare(vb) * dir;
@@ -440,7 +453,7 @@
         for (const s of shown) {
           const cr = fmtCr(s);
           html += `<tr class="brow">
-            <td><b>${s.b}</b><button class="copylink" title="Копировать ссылку блогера" onclick="copyBloggerLink('${s.b}')">🔗</button></td>
+            <td><b>${s.b}</b></td>
             <td class="num">${s.arr}</td>
             <td class="num">${s.ozon} <span class="meta">(${chCr(s.ozon, s)}%)</span></td>
             <td class="num">${s.wb} <span class="meta">(${chCr(s.wb, s)}%)</span></td>
@@ -448,7 +461,7 @@
             <td class="num"><b>${s.conv}</b></td>
             <td class="num ${crClass(cr)}">${cr === null ? '—' : cr + '%'}</td>
             <td>${topChannel(s)}</td>
-            <td class="center"><button class="det" title="Детали" onclick="openModal('${s.b}')">📈</button><button class="del" title="Удалить блогера" onclick="delBlogger('${s.b}')">×</button></td>
+            <td class="center"><button class="lnk" title="Скопировать ссылку блогера" onclick="copyBloggerLink('${s.b}')">🔗</button><button class="det" title="Детали" onclick="openModal('${s.b}')">📈</button><button class="del" title="Удалить блогера" onclick="delBlogger('${s.b}')">×</button></td>
           </tr>`;
         }
         html += `<tr class="total"><td>ИТОГО</td><td class="num">${t.arr}</td><td class="num">${t.ozon}</td><td class="num">${t.wb}</td><td class="num">${t.site}</td><td class="num">${t.conv}</td><td class="num">${tCr}%</td><td>—</td><td></td></tr>`;
@@ -487,9 +500,21 @@
     function closeModal() { document.getElementById('modal').classList.remove('show'); }
     function copyModalLink() { navigator.clipboard.writeText(document.getElementById('modalLink').value); }
 
-    // ---------- Удаление ----------
-    async function delBlogger(b) {
-      if (!confirm(`Удалить статистику блогера "${b}"? Действие необратимо.`)) return;
+    // ---------- Удаление (с подтверждением в модалке) ----------
+    let pendingDelete = null;
+    function delBlogger(b) {
+      pendingDelete = b;
+      document.getElementById('confirmText').textContent = `Удалить блогера "${b}" вместе со всей его статистикой? Действие необратимо.`;
+      document.getElementById('confirmModal').classList.add('show');
+    }
+    function closeConfirm() {
+      pendingDelete = null;
+      document.getElementById('confirmModal').classList.remove('show');
+    }
+    async function confirmDelete() {
+      const b = pendingDelete;
+      if (!b) return;
+      closeConfirm();
       const keys = Object.entries(cache).filter(([, e]) => e.b === b).map(([k]) => k);
       await Promise.all(keys.map(k => fetch(`${FIREBASE_DB_URL}/events/${k}.json`, { method: 'DELETE' })));
       await load();
