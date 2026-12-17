@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Конструктор UTM-ссылок — Choco Arabica</title>
+  <meta name="robots" content="noindex">
+
+  <!-- Яндекс Метрика -->
+  <script type="text/javascript">
+    (function(m,e,t,r,i,k,a){
+        m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+        m[i].l=1*new Date();
+        for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+    })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=115170545', 'ym');
+    ym(115170545, 'init', {ssr:true, referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+  </script>
+  <noscript><div><img src="https://mc.yandex.ru/watch/115170545" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #f7f2ec;
+      color: #3a2417;
+      min-height: 100vh;
+      display: flex; align-items: flex-start; justify-content: center;
+      padding: 40px 16px;
+    }
+    .card { max-width: 560px; width: 100%; background: #fff; border-radius: 16px; padding: 32px; box-shadow: 0 4px 20px rgba(58,36,23,.08); }
+    h1 { font-size: 1.4rem; margin-bottom: 4px; }
+    .sub { font-size: .85rem; color: #9b8878; margin-bottom: 24px; }
+    label { display: block; font-size: .85rem; font-weight: 600; margin: 14px 0 6px; }
+    input, select {
+      width: 100%; padding: 12px 14px; border: 1px solid #ddd0c4; border-radius: 10px;
+      font-size: 1rem; font-family: inherit; background: #fffdf9;
+    }
+    input:focus, select:focus { outline: 2px solid #d4a373; border-color: transparent; }
+    .hint { font-size: .75rem; color: #9b8878; margin-top: 4px; }
+    button.act {
+      width: 100%; margin-top: 24px; padding: 14px; border: none; border-radius: 12px;
+      background: #3a2417; color: #f5e9dc; font-size: 1rem; font-weight: 600; cursor: pointer;
+    }
+    button.act:hover { background: #4a2c1a; }
+    .result { display: none; margin-top: 24px; }
+    .result.show { display: block; }
+    .result label { margin-top: 0; }
+    #out { font-size: .8rem; word-break: break-all; background: #f7f2ec; }
+    button.copy {
+      width: 100%; margin-top: 10px; padding: 12px; border: none; border-radius: 10px;
+      background: #d4a373; color: #3a2417; font-weight: 600; cursor: pointer;
+    }
+    button.copy:hover { background: #c69360; }
+    .copied { color: #2e7d32; font-size: .8rem; margin-top: 8px; text-align: center; display: none; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Конструктор UTM-ссылок</h1>
+    <p class="sub">Choco Arabica — ссылки для блогеров и соцсетей</p>
+
+    <label for="blogger">Имя блогера (латиницей, без пробелов)</label>
+    <input id="blogger" type="text" placeholder="например: ivan_petrov">
+    <p class="hint">Метка utm_content — по ней вы увидите визиты этого блогера в отчёте UTM-меток. Для обычной ссылки оставьте пустым.</p>
+
+    <label for="source">Соцсеть</label>
+    <select id="source">
+      <option value="vk">ВКонтакте (vk)</option>
+      <option value="telegram">Telegram</option>
+      <option value="instagram">Instagram</option>
+      <option value="tiktok">TikTok</option>
+    </select>
+
+    <label for="campaign">Кампания (латиницей, без пробелов)</label>
+    <input id="campaign" type="text" value="winter_sale_2026">
+
+    <label for="link">Страница, куда ведёт ссылка</label>
+    <select id="link">
+      <option value="https://redrumerriscool.github.io/choco.arabica.metrics/">Лендинг (текущая страница)</option>
+      <option value="https://choco-arabica.ru/">Основной сайт choco-arabica.ru</option>
+    </select>
+
+    <button class="act" onclick="build()">Сгенерировать ссылку</button>
+
+    <div class="result" id="result">
+      <label>Готовая ссылка</label>
+      <input id="out" type="text" readonly>
+      <button class="copy" onclick="copyLink()">Скопировать</button>
+      <p class="copied" id="copied">Скопировано!</p>
+    </div>
+  </main>
+
+  <script>
+    function build() {
+      const blogger = document.getElementById('blogger').value.trim();
+      const source = document.getElementById('source').value;
+      const campaign = document.getElementById('campaign').value.trim() || 'campaign';
+      const link = document.getElementById('link').value;
+      const url = new URL(link);
+      url.searchParams.set('utm_source', source);
+      url.searchParams.set('utm_medium', 'social');
+      url.searchParams.set('utm_campaign', campaign);
+      if (blogger) url.searchParams.set('utm_content', blogger);
+      document.getElementById('out').value = url.toString();
+      document.getElementById('result').classList.add('show');
+      document.getElementById('copied').style.display = 'none';
+    }
+    function copyLink() {
+      const out = document.getElementById('out');
+      out.select();
+      navigator.clipboard.writeText(out.value).then(() => {
+        document.getElementById('copied').style.display = 'block';
+      });
+    }
+  </script>
+</body>
+</html>
