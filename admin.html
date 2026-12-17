@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Админка — статистика блогеров</title>
+  <meta name="robots" content="noindex">
+  <script src="analytics.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f7f2ec; color: #3a2417; min-height: 100vh; padding: 24px 16px; }
+    .wrap { max-width: 900px; margin: 0 auto; }
+    h1 { font-size: 1.4rem; margin-bottom: 16px; }
+    .panel { background: #fff; border-radius: 14px; padding: 24px; box-shadow: 0 4px 20px rgba(58,36,23,.08); }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #f0e6da; font-size: .95rem; }
+    th { font-size: .8rem; text-transform: uppercase; color: #9b8878; }
+    td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .top { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: .8rem; font-weight: 600; }
+    .top.ozon { background: #e3edff; color: #005BFF; }
+    .top.wb   { background: #ffe3f9; color: #CB11AB; }
+    .top.site { background: #efe2d5; color: #3a2417; }
+    button.act { padding: 12px 20px; border: none; border-radius: 10px; background: #3a2417; color: #f5e9dc; font-weight: 600; cursor: pointer; }
+    button.act:hover { background: #4a2c1a; }
+    input.pw { padding: 12px 14px; border: 1px solid #ddd0c4; border-radius: 10px; font-size: 1rem; width: 260px; }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .empty { color: #9b8878; text-align: center; padding: 30px 0; }
+    .meta { font-size: .8rem; color: #9b8878; margin-top: 14px; }
+    .err { color: #c0392b; font-size: .85rem; margin-top: 10px; }
+    #refresh { margin-bottom: 16px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Админка — статистика блогеров</h1>
+
+    <div class="panel" id="loginPanel">
+      <div class="row">
+        <input class="pw" id="pw" type="password" placeholder="Пароль">
+        <button class="act" onclick="login()">Войти</button>
+      </div>
+      <div class="err" id="loginErr"></div>
+    </div>
+
+    <div class="panel" id="dash" style="display:none">
+      <div class="row">
+        <button class="act" id="refresh" onclick="load()">Обновить данные</button>
+      </div>
+      <div id="tableWrap"><div class="empty">Нет данных</div></div>
+      <div class="meta" id="meta"></div>
+    </div>
+  </div>
+
+  <script>
+    const CHANNEL_NAMES = { ozon: 'Ozon', wb: 'Wildberries', site: 'Сайт' };
+
+    async function sha256(text) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function login() {
+      const pw = document.getElementById('pw').value;
+      if (await sha256(pw) === await sha256(ADMIN_PASSWORD)) {
+        sessionStorage.setItem('admin_ok', '1');
+        showDash();
+      } else {
+        document.getElementById('loginErr').textContent = 'Неверный пароль';
+      }
+    }
+
+    function showDash() {
+      document.getElementById('loginPanel').style.display = 'none';
+      document.getElementById('dash').style.display = 'block';
+      load();
+    }
+
+    async function load() {
+      if (!FIREBASE_DB_URL || FIREBASE_DB_URL.startsWith('__')) {
+        document.getElementById('tableWrap').innerHTML = '<div class="empty">База данных ещё не подключена — вставьте URL Firebase в analytics.js</div>';
+        return;
+      }
+      const res = await fetch(`${FIREBASE_DB_URL}/events.json`);
+      const events = await res.json() || {};
+
+      // Агрегация: блогер -> {arrivals, ch: {ozon, wb, site}}
+      const stats = {};
+      for (const e of Object.values(events)) {
+        if (!stats[e.b]) stats[e.b] = { arrivals: 0, ch: { ozon: 0, wb: 0, site: 0 } };
+        if (e.type === 'arrival') stats[e.b].arrivals++;
+        if (e.type === 'click' && e.ch) stats[e.b].ch[e.ch] = (stats[e.b].ch[e.ch] || 0) + 1;
+      }
+
+      const bloggers = Object.keys(stats).sort((a, b) => stats[b].arrivals - stats[a].arrivals);
+      if (!bloggers.length) {
+        document.getElementById('tableWrap').innerHTML = '<div class="empty">Событий пока нет. Переходите по ссылке вида go.html?b=имя — здесь появится строка.</div>';
+        document.getElementById('meta').textContent = '';
+        return;
+      }
+
+      let html = `<table><tr><th>Блогер</th><th style="text-align:right">Переходы</th><th style="text-align:right">Ozon</th><th style="text-align:right">WB</th><th style="text-align:right">Сайт</th><th>Основной канал</th></tr>`;
+      for (const b of bloggers) {
+        const s = stats[b];
+        const clicks = s.ch.ozon + s.ch.wb + s.ch.site;
+        const top = Object.entries(s.ch).sort((x, y) => y[1] - x[1])[0];
+        const topCell = clicks > 0 && top[1] > 0
+          ? `<span class="top ${top[0]}">${CHANNEL_NAMES[top[0]]} · ${top[1]}</span>`
+          : '<span class="meta">—</span>';
+        html += `<tr><td><b>${b}</b></td><td class="num">${s.arrivals}</td><td class="num">${s.ch.ozon}</td><td class="num">${s.ch.wb}</td><td class="num">${s.ch.site}</td><td>${topCell}</td></tr>`;
+      }
+      html += '</table>';
+      document.getElementById('tableWrap').innerHTML = html;
+      document.getElementById('meta').textContent = `Всего событий: ${Object.keys(events).length} · обновлено ${new Date().toLocaleString('ru-RU')}`;
+    }
+
+    if (sessionStorage.getItem('admin_ok')) showDash();
+    document.getElementById('pw').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+  </script>
+</body>
+</html>

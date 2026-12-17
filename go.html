@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Переход...</title>
+  <script src="analytics.js"></script>
+</head>
+<body>
+  <script>
+    // Счётчик перехода блогера: засчитали приход и сразу отправили на лендинг.
+    const blogger = getBlogger();
+    trackEvent("arrival", blogger);
+    location.replace("index.html?b=" + encodeURIComponent(blogger));
+  </script>
+</body>
+</html>

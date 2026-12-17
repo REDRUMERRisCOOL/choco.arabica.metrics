@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Конструктор UTM-ссылок — Choco Arabica</title>
+  <title>Конструктор ссылок для блогеров — Choco Arabica</title>
   <meta name="robots" content="noindex">
 
   <!-- Яндекс Метрика -->
@@ -22,21 +22,19 @@
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
       font-family: 'Segoe UI', system-ui, sans-serif;
-      background: #f7f2ec;
-      color: #3a2417;
-      min-height: 100vh;
-      display: flex; align-items: flex-start; justify-content: center;
+      background: #f7f2ec; color: #3a2417;
+      min-height: 100vh; display: flex; align-items: flex-start; justify-content: center;
       padding: 40px 16px;
     }
     .card { max-width: 560px; width: 100%; background: #fff; border-radius: 16px; padding: 32px; box-shadow: 0 4px 20px rgba(58,36,23,.08); }
     h1 { font-size: 1.4rem; margin-bottom: 4px; }
     .sub { font-size: .85rem; color: #9b8878; margin-bottom: 24px; }
     label { display: block; font-size: .85rem; font-weight: 600; margin: 14px 0 6px; }
-    input, select {
+    input {
       width: 100%; padding: 12px 14px; border: 1px solid #ddd0c4; border-radius: 10px;
       font-size: 1rem; font-family: inherit; background: #fffdf9;
     }
-    input:focus, select:focus { outline: 2px solid #d4a373; border-color: transparent; }
+    input:focus { outline: 2px solid #d4a373; border-color: transparent; }
     .hint { font-size: .75rem; color: #9b8878; margin-top: 4px; }
     button.act {
       width: 100%; margin-top: 24px; padding: 14px; border: none; border-radius: 12px;
@@ -48,61 +46,40 @@
     .result label { margin-top: 0; }
     #out { font-size: .8rem; word-break: break-all; background: #f7f2ec; }
     button.copy {
-      width: 100%; margin-top: 10px; padding: 12px; border: none; border-radius: 10px;
+      width: 100%; margin: 10px 0; padding: 12px; border: none; border-radius: 10px;
       background: #d4a373; color: #3a2417; font-weight: 600; cursor: pointer;
     }
     button.copy:hover { background: #c69360; }
-    .copied { color: #2e7d32; font-size: .8rem; margin-top: 8px; text-align: center; display: none; }
+    .copied { color: #2e7d32; font-size: .8rem; text-align: center; display: none; }
+    a.admin { display: block; text-align: center; font-size: .8rem; color: #9b8878; margin-top: 12px; }
   </style>
 </head>
 <body>
   <main class="card">
-    <h1>Конструктор UTM-ссылок</h1>
-    <p class="sub">Choco Arabica — ссылки для блогеров и соцсетей</p>
+    <h1>Конструктор ссылок для блогеров</h1>
+    <p class="sub">Choco Arabica — каждая ссылка считает переходы и клики</p>
 
     <label for="blogger">Имя блогера (латиницей, без пробелов)</label>
     <input id="blogger" type="text" placeholder="например: ivan_petrov">
-    <p class="hint">Метка utm_content — по ней вы увидите визиты этого блогера в отчёте UTM-меток. Для обычной ссылки оставьте пустым.</p>
-
-    <label for="source">Соцсеть</label>
-    <select id="source">
-      <option value="vk">ВКонтакте (vk)</option>
-      <option value="telegram">Telegram</option>
-      <option value="instagram">Instagram</option>
-      <option value="tiktok">TikTok</option>
-    </select>
-
-    <label for="campaign">Кампания (латиницей, без пробелов)</label>
-    <input id="campaign" type="text" value="winter_sale_2026">
-
-    <label for="link">Страница, куда ведёт ссылка</label>
-    <select id="link">
-      <option value="https://redrumerriscool.github.io/choco.arabica.metrics/">Лендинг (текущая страница)</option>
-      <option value="https://choco-arabica.ru/">Основной сайт choco-arabica.ru</option>
-    </select>
+    <p class="hint">Придумайте короткое обозначение — по нему вы увидите статистику в админке.</p>
 
     <button class="act" onclick="build()">Сгенерировать ссылку</button>
 
     <div class="result" id="result">
-      <label>Готовая ссылка</label>
+      <label>Готовая ссылка для блогера</label>
       <input id="out" type="text" readonly>
       <button class="copy" onclick="copyLink()">Скопировать</button>
       <p class="copied" id="copied">Скопировано!</p>
+      <a class="admin" href="admin.html">Админка со статистикой →</a>
     </div>
   </main>
 
   <script>
+    const SITE = 'https://redrumerriscool.github.io/choco.arabica.metrics/';
     function build() {
       const blogger = document.getElementById('blogger').value.trim();
-      const source = document.getElementById('source').value;
-      const campaign = document.getElementById('campaign').value.trim() || 'campaign';
-      const link = document.getElementById('link').value;
-      const url = new URL(link);
-      url.searchParams.set('utm_source', source);
-      url.searchParams.set('utm_medium', 'social');
-      url.searchParams.set('utm_campaign', campaign);
-      if (blogger) url.searchParams.set('utm_content', blogger);
-      document.getElementById('out').value = url.toString();
+      if (!blogger) { document.getElementById('blogger').focus(); return; }
+      document.getElementById('out').value = SITE + 'go.html?b=' + encodeURIComponent(blogger);
       document.getElementById('result').classList.add('show');
       document.getElementById('copied').style.display = 'none';
     }
