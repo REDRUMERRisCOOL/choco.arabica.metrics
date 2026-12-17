@@ -546,6 +546,29 @@
         ['ИТОГО', t.arr, t.ozon, t.wb, t.site, t.conv, tCr, ''],
       ];
 
+      // Таблица «по дням»: дата × блогер — переходы и клики по каналам
+      const { from, to } = periodBounds();
+      const daily = new Map();
+      for (const e of Object.values(cache)) {
+        if (e.t < from || e.t > to) continue;
+        const d = new Date(e.t).toLocaleDateString('ru-RU');
+        const k = d + '|' + e.b;
+        if (!daily.has(k)) daily.set(k, { t: e.t, d, b: e.b, arr: 0, ozon: 0, wb: 0, site: 0 });
+        const r = daily.get(k);
+        r.t = Math.min(r.t, e.t);
+        if (e.type === 'arrival') r.arr++;
+        if (e.type === 'click' && e.ch) r[e.ch] = (r[e.ch] || 0) + 1;
+      }
+      const dailyRows = [...daily.values()]
+        .sort((a, b) => a.t - b.t || a.b.localeCompare(b.b))
+        .map(r => [r.d, r.b, r.arr, r.ozon, r.wb, r.site, r.ozon + r.wb + r.site]);
+      rows.push(
+        [],
+        [`По дням (${dailyRows.length} строк)`],
+        ['Дата', 'Блогер', 'Переходы', 'Ozon', 'WB', 'Сайт', 'Всего кликов'],
+        ...dailyRows,
+      );
+
       const fname = `choco-arabica-${state.preset === 'custom' ? 'custom' : state.preset}`;
       if (window.XLSX) {
         const wb = XLSX.utils.book_new();
