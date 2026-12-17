@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Choco Arabica — авторский шоколад и кофе</title>
+  <meta name="description" content="Choco Arabica — бренд авторского шоколада и кофе. Подпишитесь на нас в соцсетях.">
+
+  <!-- Google Analytics 4 (gtag.js)
+       ВАЖНО: замените G-XXXXXXXXXX на ваш реальный ID потока из GA4
+       (Администратор → Потоки данных → ваш поток → идентификатор потока) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-XXXXXXXXXX');
+  </script>
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: linear-gradient(135deg, #2b1b12 0%, #4a2c1a 100%);
+      color: #f5e9dc;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+    }
+    .card { max-width: 560px; }
+    .logo { font-size: 3rem; font-weight: 700; letter-spacing: 2px; }
+    .logo span { color: #d4a373; }
+    .tagline { margin: 16px 0 32px; font-size: 1.15rem; opacity: .85; }
+    .btn {
+      display: block; width: 100%; max-width: 320px; margin: 12px auto;
+      padding: 14px 24px; border-radius: 12px; text-decoration: none;
+      font-weight: 600; font-size: 1rem; transition: transform .15s ease;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .vk       { background: #0077FF; color: #fff; }
+    .telegram { background: #229ED9; color: #fff; }
+    .instagram{ background: linear-gradient(45deg, #f09433, #dc2743, #bc1888); color: #fff; }
+    .tiktok   { background: #000; color: #fff; border: 1px solid #444; }
+    footer { margin-top: 40px; font-size: .8rem; opacity: .5; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="logo">Choco<span>Arabica</span></div>
+    <p class="tagline">Авторский шоколад и кофе. История в каждой плитке.</p>
+
+    <!-- ЗАМЕНИТЕ href на адреса ваших страниц в соцсетях.
+         На эту страницу ведут UTM-ссылки из генератора,
+         а уже отсюда люди переходят к вам. -->
+    <a class="btn vk"       href="https://vk.com/ваша_страница" target="_blank" rel="noopener">Мы во ВКонтакте</a>
+    <a class="btn telegram" href="https://t.me/ваш_канал"       target="_blank" rel="noopener">Наш Telegram-канал</a>
+    <a class="btn instagram" href="https://instagram.com/ваш_профиль" target="_blank" rel="noopener">Instagram</a>
+    <a class="btn tiktok"   href="https://tiktok.com/@ваш_профиль"   target="_blank" rel="noopener">TikTok</a>
+
+    <footer>© 2026 Choco Arabica</footer>
+  </main>
+</body>
+</html>
