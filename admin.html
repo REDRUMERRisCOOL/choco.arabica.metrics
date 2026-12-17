@@ -44,6 +44,11 @@
     .copied { color: #2e7d32; font-size: .8rem; margin-left: 10px; display: none; }
     .sect { display: none; }
     .sect.active { display: block; }
+    button.del {
+      width: 28px; height: 28px; border: none; border-radius: 8px;
+      background: #fbe9e7; color: #c0392b; font-size: 1rem; cursor: pointer; line-height: 1;
+    }
+    button.del:hover { background: #f5c6c0; }
   </style>
 </head>
 <body>
@@ -92,6 +97,12 @@
         </div>
         <div class="row" style="margin-bottom:14px">
           <button class="act" onclick="load()">Обновить данные</button>
+          <select id="sortBy" onchange="render()" style="padding:11px 12px;border:1px solid #ddd0c4;border-radius:10px;font-size:.9rem;font-family:inherit;background:#fff">
+            <option value="arrivals">Сортировка: по переходам</option>
+            <option value="clicks">Сортировка: по кликам</option>
+          </select>
+          <label style="margin:0;font-weight:400;font-size:.85rem;color:#9b8878">мин. переходов:</label>
+          <input id="minArr" type="number" min="0" value="0" onchange="render()" style="width:70px;padding:10px;border:1px solid #ddd0c4;border-radius:10px;font-size:.9rem">
         </div>
         <div id="tableWrap"><div class="empty">Нет данных</div></div>
         <div class="meta" id="meta"></div>
@@ -171,37 +182,53 @@
     function render() {
       if (cache === null) return;
       const cutoff = Date.now() - periodDays * 24 * 60 * 60 * 1000;
+      const minArr = Math.max(0, Number(document.getElementById('minArr').value) || 0);
+      const sortBy = document.getElementById('sortBy').value;
 
       const stats = {};
       let totalEvents = 0;
-      for (const e of Object.values(cache)) {
+      for (const [key, e] of Object.entries(cache)) {
         if (e.t < cutoff) continue;
         totalEvents++;
-        if (!stats[e.b]) stats[e.b] = { arrivals: 0, ch: { ozon: 0, wb: 0, site: 0 } };
+        if (!stats[e.b]) stats[e.b] = { arrivals: 0, ch: { ozon: 0, wb: 0, site: 0 }, keys: [] };
+        stats[e.b].keys.push(key);
         if (e.type === 'arrival') stats[e.b].arrivals++;
         if (e.type === 'click' && e.ch) stats[e.b].ch[e.ch] = (stats[e.b].ch[e.ch] || 0) + 1;
       }
 
-      const bloggers = Object.keys(stats).sort((a, b) => stats[b].arrivals - stats[a].arrivals);
+      const clicksOf = s => s.ch.ozon + s.ch.wb + s.ch.site;
+      let bloggers = Object.keys(stats)
+        .filter(b => stats[b].arrivals >= minArr)
+        .sort((a, b) => sortBy === 'clicks' ? clicksOf(stats[b]) - clicksOf(stats[a]) : stats[b].arrivals - stats[a].arrivals);
       if (!bloggers.length) {
-        document.getElementById('tableWrap').innerHTML = '<div class="empty">За выбранный период событий нет</div>';
+        document.getElementById('tableWrap').innerHTML = '<div class="empty">За выбранный период событий нет (проверьте фильтр)</div>';
         document.getElementById('meta').textContent = '';
         return;
       }
 
-      let html = `<table><tr><th>Блогер</th><th style="text-align:right">Переходы</th><th style="text-align:right">Ozon</th><th style="text-align:right">WB</th><th style="text-align:right">Сайт</th><th>Основной канал</th></tr>`;
+      let html = `<table><tr><th>Блогер</th><th style="text-align:right">Переходы</th><th style="text-align:right">Ozon</th><th style="text-align:right">WB</th><th style="text-align:right">Сайт</th><th>Основной канал</th><th></th></tr>`;
       for (const b of bloggers) {
         const s = stats[b];
-        const clicks = s.ch.ozon + s.ch.wb + s.ch.site;
+        const clicks = clicksOf(s);
         const top = Object.entries(s.ch).sort((x, y) => y[1] - x[1])[0];
         const topCell = clicks > 0 && top[1] > 0
           ? `<span class="top ${top[0]}">${CHANNEL_NAMES[top[0]]} · ${top[1]}</span>`
           : '<span class="meta">—</span>';
-        html += `<tr><td><b>${b}</b></td><td class="num">${s.arrivals}</td><td class="num">${s.ch.ozon}</td><td class="num">${s.ch.wb}</td><td class="num">${s.ch.site}</td><td>${topCell}</td></tr>`;
+        html += `<tr><td><b>${b}</b></td><td class="num">${s.arrivals}</td><td class="num">${s.ch.ozon}</td><td class="num">${s.ch.wb}</td><td class="num">${s.ch.site}</td><td>${topCell}</td><td><button class="del" onclick="delBlogger('${b}')" title="Удалить блогера и все его события">×</button></td></tr>`;
       }
       html += '</table>';
       document.getElementById('tableWrap').innerHTML = html;
       document.getElementById('meta').textContent = `Событий за период: ${totalEvents} · обновлено ${new Date().toLocaleString('ru-RU')}`;
+    }
+
+    // Удаление блогера: стираем все его события из базы
+    async function delBlogger(b) {
+      if (!confirm(`Удалить блогера "${b}" вместе со всей его статистикой?`)) return;
+      const keys = Object.entries(cache).filter(([, e]) => e.b === b).map(([k]) => k);
+      await Promise.all(keys.map(k =>
+        fetch(`${FIREBASE_DB_URL}/events/${k}.json`, { method: 'DELETE' })
+      ));
+      await load();
     }
 
     if (sessionStorage.getItem('admin_ok')) showApp();
