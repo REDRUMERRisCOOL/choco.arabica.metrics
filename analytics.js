@@ -13,9 +13,17 @@ const CHANNEL_URLS = {
 };
 
 // Запись события в базу: type = "arrival" | "click"
+// Повторные срабатывания с одного браузера не считаются: защита от
+// двойных кликов и перезаходов по одной ссылке.
 function trackEvent(type, blogger, channel) {
   if (!FIREBASE_DB_URL || FIREBASE_DB_URL.startsWith("__")) return;
-  const event = { t: Date.now(), type, b: blogger || "unknown" };
+  const b = blogger || "unknown";
+  const key = type === "click" ? `ca_clk_${b}_${channel}` : `ca_arr_${b}`;
+  try {
+    if (localStorage.getItem(key)) return;
+    localStorage.setItem(key, "1");
+  } catch (e) { /* localStorage недоступен — считаем без дедупликации */ }
+  const event = { t: Date.now(), type, b };
   if (channel) event.ch = channel;
   fetch(`${FIREBASE_DB_URL}/events.json`, {
     method: "POST",
