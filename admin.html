@@ -10,47 +10,75 @@
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f7f2ec; color: #3a2417; min-height: 100vh; padding: 24px 16px; }
-    .wrap { max-width: 900px; margin: 0 auto; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: #F7F3EE; color: #3A2314; min-height: 100vh; padding: 24px 16px; }
+    .wrap { max-width: 1200px; margin: 0 auto; }
     h1 { font-size: 1.4rem; margin-bottom: 16px; }
-    .panel { background: #fff; border-radius: 14px; padding: 24px; box-shadow: 0 4px 20px rgba(58,36,23,.08); }
+    .panel { background: #FFFFFF; border-radius: 20px; padding: 24px; box-shadow: 0 4px 20px rgba(58,36,20,.08); }
     table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #f0e6da; font-size: .95rem; }
-    th { font-size: .8rem; text-transform: uppercase; color: #9b8878; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #F0E8DE; font-size: .92rem; }
+    th { font-size: .72rem; text-transform: uppercase; color: #9b8878; cursor: pointer; user-select: none; white-space: nowrap; }
+    th:hover { color: #3A2314; }
+    th.no-sort { cursor: default; }
     td.num { text-align: right; font-variant-numeric: tabular-nums; }
-    .top { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: .8rem; font-weight: 600; }
-    .top.ozon { background: #e3edff; color: #005BFF; }
-    .top.wb   { background: #ffe3f9; color: #CB11AB; }
-    .top.site { background: #efe2d5; color: #3a2417; }
-    button.act { padding: 12px 20px; border: none; border-radius: 10px; background: #3a2417; color: #f5e9dc; font-weight: 600; cursor: pointer; }
-    button.act:hover { background: #4a2c1a; }
-    input.pw, input.txt { padding: 12px 14px; border: 1px solid #ddd0c4; border-radius: 10px; font-size: 1rem; font-family: inherit; }
-    input.txt { width: 100%; background: #fffdf9; }
+    td.center { text-align: center; }
+    tr.total td { font-weight: 700; background: #FAF7F2; border-bottom: none; }
+    .top { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: .78rem; font-weight: 600; white-space: nowrap; }
+    .top.ozon { background: #E1ECFF; color: #2B5CE6; }
+    .top.wb   { background: #FCE4F8; color: #A6118D; }
+    .top.site { background: #EAE3DC; color: #4A3B32; }
+    .cr0 { color: #b0a294; }
+    .crMid { color: #a07b3e; }
+    .crHi { color: #2e7d32; font-weight: 700; }
+    button.act { padding: 11px 18px; border: none; border-radius: 10px; background: #3A2314; color: #F5E9DC; font-weight: 600; cursor: pointer; font-size: .9rem; font-family: inherit; }
+    button.act:hover { background: #4A2C1A; }
+    button.act:disabled { opacity: .5; cursor: default; }
+    button.act.alt { background: #D2A679; color: #3A2314; }
+    button.act.alt:hover { background: #c69360; }
+    input, select { padding: 11px 12px; border: 1px solid #ddd0c4; border-radius: 10px; font-size: .9rem; font-family: inherit; background: #fff; color: #3A2314; }
+    input:focus, select:focus { outline: 2px solid #D2A679; border-color: transparent; }
     input.pw { width: 260px; }
-    input:focus { outline: 2px solid #d4a373; border-color: transparent; }
+    input.txt { width: 100%; background: #fffdf9; }
+    input.search { width: 240px; padding-left: 34px; background: #fff url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="%239b8878" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>') no-repeat 12px center; }
     .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
     .empty { color: #9b8878; text-align: center; padding: 30px 0; }
     .meta { font-size: .8rem; color: #9b8878; margin-top: 14px; }
     .err { color: #c0392b; font-size: .85rem; margin-top: 10px; }
     .tabs { display: flex; gap: 8px; margin-bottom: 20px; }
-    .tab { padding: 10px 20px; border: none; border-radius: 10px; background: #efe2d5; color: #3a2417; font-weight: 600; font-size: .95rem; cursor: pointer; }
-    .tab.active { background: #3a2417; color: #f5e9dc; }
-    .periods { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
-    .chip { padding: 8px 16px; border: 1px solid #ddd0c4; border-radius: 20px; background: #fff; font-size: .85rem; font-weight: 600; cursor: pointer; color: #3a2417; }
-    .chip.active { background: #d4a373; border-color: #d4a373; color: #3a2417; }
-    label { display: block; font-size: .85rem; font-weight: 600; margin: 0 0 6px; }
+    .tab { padding: 10px 20px; border: none; border-radius: 10px; background: #EFE2D5; color: #3A2314; font-weight: 600; font-size: .95rem; cursor: pointer; font-family: inherit; }
+    .tab.active { background: #3A2314; color: #F5E9DC; }
+    .periods { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 18px; }
+    .chip { padding: 8px 16px; border: 1px solid #ddd0c4; border-radius: 20px; background: #fff; font-size: .85rem; font-weight: 600; cursor: pointer; color: #3A2314; font-family: inherit; }
+    .chip.active { background: #3A2314; border-color: #3A2314; color: #F5E9DC; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .kpi { background: #fff; border-radius: 14px; padding: 14px 16px; box-shadow: 0 2px 10px rgba(58,36,20,.06); }
+    .kpi .lbl { font-size: .68rem; text-transform: uppercase; letter-spacing: .4px; color: #9b8878; }
+    .kpi .val { font-size: 1.45rem; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .kpi .sub2 { font-size: .72rem; color: #9b8878; }
+    label.f { font-size: .78rem; color: #9b8878; font-weight: 400; margin: 0; }
+    .filters { background: #FAF7F2; border-radius: 12px; padding: 14px; margin-bottom: 16px; }
+    .filters .row { margin-bottom: 10px; }
+    .filters .row:last-child { margin-bottom: 0; }
+    .range-in { width: 76px; }
+    .del { width: 28px; height: 28px; border: none; border-radius: 8px; background: #FCE8E6; color: #D93025; font-size: 1rem; cursor: pointer; line-height: 1; }
+    .del:hover { background: #f5c6c0; }
+    .det { width: 28px; height: 28px; border: none; border-radius: 8px; background: #E1ECFF; color: #2B5CE6; font-size: .9rem; cursor: pointer; line-height: 1; margin-right: 6px; }
+    .det:hover { background: #cbdcff; }
+    .copylink { display: none; margin-left: 8px; border: none; background: none; cursor: pointer; font-size: .8rem; color: #D2A679; }
+    tr.brow:hover .copylink { display: inline; }
+    .showMore { margin: 14px auto 0; display: block; }
+    label.l2 { display: block; font-size: .85rem; font-weight: 600; margin: 0 0 6px; }
     .hint { font-size: .75rem; color: #9b8878; margin-top: 4px; }
-    #out { font-size: .8rem; word-break: break-all; background: #f7f2ec; }
-    button.copy { padding: 12px 20px; border: none; border-radius: 10px; background: #d4a373; color: #3a2417; font-weight: 600; cursor: pointer; }
+    #out { font-size: .8rem; word-break: break-all; background: #F7F3EE; }
+    button.copy { padding: 12px 20px; border: none; border-radius: 10px; background: #D2A679; color: #3A2314; font-weight: 600; cursor: pointer; font-family: inherit; }
     button.copy:hover { background: #c69360; }
     .copied { color: #2e7d32; font-size: .8rem; margin-left: 10px; display: none; }
     .sect { display: none; }
     .sect.active { display: block; }
-    button.del {
-      width: 28px; height: 28px; border: none; border-radius: 8px;
-      background: #fbe9e7; color: #c0392b; font-size: 1rem; cursor: pointer; line-height: 1;
-    }
-    button.del:hover { background: #f5c6c0; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(58,36,20,.45); z-index: 50; align-items: center; justify-content: center; padding: 20px; }
+    .modal.show { display: flex; }
+    .modal .box { background: #fff; border-radius: 16px; padding: 24px; max-width: 560px; width: 100%; max-height: 80vh; overflow: auto; }
+    .modal h2 { font-size: 1.1rem; margin-bottom: 14px; }
+    .modal .mrow { display: flex; gap: 8px; margin-bottom: 16px; align-items: center; flex-wrap: wrap; }
   </style>
 </head>
 <body>
@@ -67,20 +95,20 @@
 
     <div id="app" style="display:none">
       <div class="tabs">
-        <button class="tab active" id="tabLinks" onclick="showTab('links')">Создать ссылку</button>
-        <button class="tab" id="tabStats" onclick="showTab('stats')">Статистика</button>
+        <button class="tab" id="tabLinks" onclick="showTab('links')">Создать ссылку</button>
+        <button class="tab active" id="tabStats" onclick="showTab('stats')">Статистика</button>
       </div>
 
       <!-- Вкладка: конструктор ссылок -->
-      <div class="panel sect active" id="sectLinks">
-        <label for="blogger">Имя блогера (латиницей, без пробелов)</label>
+      <div class="panel sect" id="sectLinks">
+        <label class="l2" for="blogger">Имя блогера (латиницей, без пробелов)</label>
         <input class="txt" id="blogger" type="text" placeholder="например: ivan_petrov">
         <p class="hint">По этому имени блогер появится в статистике.</p>
         <div class="row" style="margin-top:20px">
           <button class="act" onclick="build()">Сгенерировать ссылку</button>
         </div>
         <div id="linkResult" style="display:none; margin-top:20px">
-          <label>Готовая ссылка для блогера</label>
+          <label class="l2">Готовая ссылка для блогера</label>
           <input class="txt" id="out" type="text" readonly>
           <div class="row" style="margin-top:10px">
             <button class="copy" onclick="copyLink()">Скопировать</button>
@@ -90,40 +118,101 @@
       </div>
 
       <!-- Вкладка: статистика -->
-      <div class="panel sect" id="sectStats">
+      <div class="panel sect active" id="sectStats">
+        <!-- 1. Период -->
         <div class="periods">
-          <button class="chip active" data-days="1" onclick="setPeriod(this)">День</button>
-          <button class="chip" data-days="7" onclick="setPeriod(this)">Неделя</button>
-          <button class="chip" data-days="30" onclick="setPeriod(this)">Месяц</button>
-          <button class="chip" data-days="90" onclick="setPeriod(this)">3 месяца</button>
+          <button class="chip" data-p="day" onclick="setPeriod(this)">День</button>
+          <button class="chip" data-p="week" onclick="setPeriod(this)">Неделя</button>
+          <button class="chip active" data-p="month" onclick="setPeriod(this)">Месяц</button>
+          <button class="chip" data-p="3m" onclick="setPeriod(this)">3 месяца</button>
+          <button class="chip" data-p="year" onclick="setPeriod(this)">Год</button>
+          <button class="chip" data-p="all" onclick="setPeriod(this)">Всё время</button>
+          <span style="color:#d8c9ba">|</span>
+          <label class="f">От</label><input type="date" id="dateFrom" onchange="setCustom()">
+          <label class="f">До</label><input type="date" id="dateTo" onchange="setCustom()">
+          <button class="chip" onclick="resetPeriod()">Сброс</button>
         </div>
-        <div class="row" style="margin-bottom:14px">
-          <button class="act" onclick="load()">Обновить данные</button>
-          <button class="act" style="background:#d4a373;color:#3a2417" onclick="exportXlsx()">Скачать Excel</button>
-          <select id="sortBy" onchange="render()" style="padding:11px 12px;border:1px solid #ddd0c4;border-radius:10px;font-size:.9rem;font-family:inherit;background:#fff">
-            <option value="arrivals">Сортировка: по переходам</option>
-            <option value="clicks">Сортировка: по кликам</option>
-          </select>
-          <label style="margin:0;font-weight:400;font-size:.85rem;color:#9b8878">мин. переходов:</label>
-          <input id="minArr" type="number" min="0" value="0" onchange="render()" style="width:70px;padding:10px;border:1px solid #ddd0c4;border-radius:10px;font-size:.9rem">
+
+        <!-- 2. KPI -->
+        <div class="kpis" id="kpi"></div>
+
+        <!-- 3. Фильтры и действия -->
+        <div class="filters">
+          <div class="row">
+            <input class="search" id="search" type="text" placeholder="Поиск по имени блогера..." oninput="onSearch()">
+            <select id="convFilter" onchange="state.convFilter=this.value; render()">
+              <option value="all">Все блогеры</option>
+              <option value="with_conv">Только с конверсиями</option>
+              <option value="without_conv">Только без конверсий</option>
+              <option value="ozon">Конверсия в Ozon</option>
+              <option value="wb">Конверсия в WB</option>
+              <option value="site">Конверсия в Сайт</option>
+              <option value="no_clicks">Без переходов</option>
+            </select>
+            <label class="f">Переходы от</label><input class="range-in" id="minC" type="number" min="0" value="0" onchange="onRange()">
+            <label class="f">до</label><input class="range-in" id="maxC" type="number" min="0" placeholder="∞" onchange="onRange()">
+          </div>
+          <div class="row">
+            <select id="sortBy" onchange="state.sortBy=this.value; render()">
+              <option value="arrivals">Сортировка: по переходам</option>
+              <option value="conv">по конверсиям</option>
+              <option value="cr">по CR</option>
+              <option value="ozon">по Ozon</option>
+              <option value="wb">по WB</option>
+              <option value="site">по Сайту</option>
+              <option value="name">по имени</option>
+            </select>
+            <button class="chip" id="dirBtn" onclick="toggleDir()">↓ По убыванию</button>
+            <button class="act" id="refreshBtn" onclick="load()">Обновить данные</button>
+            <button class="act alt" onclick="exportXlsx()">Скачать Excel</button>
+          </div>
         </div>
+
+        <!-- 4. Таблица -->
         <div id="tableWrap"><div class="empty">Нет данных</div></div>
+        <button class="act showMore" id="showMore" style="display:none" onclick="showMore()">Показать ещё 25</button>
+
+        <!-- 5. Футер -->
         <div class="meta" id="meta"></div>
       </div>
     </div>
   </div>
 
-  <script>
-    const CHANNEL_NAMES = { ozon: 'Ozon', wb: 'Wildberries', site: 'Сайт' };
-    const SITE = 'https://redrumerriscool.github.io/choco.arabica.metrics/';
-    let periodDays = 1;
-    let cache = null;
+  <!-- Модалка деталей блогера -->
+  <div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+    <div class="box">
+      <h2 id="modalTitle"></h2>
+      <div class="mrow">
+        <input class="txt" id="modalLink" type="text" readonly style="flex:1;min-width:200px">
+        <button class="copy" onclick="copyModalLink()">Копировать</button>
+      </div>
+      <div id="modalBody"></div>
+      <div class="row" style="margin-top:16px;justify-content:flex-end">
+        <button class="act" onclick="closeModal()">Закрыть</button>
+      </div>
+    </div>
+  </div>
 
+  <script>
+    const CHANNEL_NAMES = { ozon: 'Ozon', wb: 'WB', site: 'Сайт' };
+    const SITE = 'https://redrumerriscool.github.io/choco.arabica.metrics/';
+    const DAY = 24 * 60 * 60 * 1000;
+    const PRESET_DAYS = { day: null, week: 7, month: 30, '3m': 90, year: 365, all: 0 };
+    const PRESET_NAMES = { day: 'День', week: 'Неделя', month: 'Месяц', '3m': '3 месяца', year: 'Год', all: 'Всё время', custom: 'Свой период' };
+
+    const state = {
+      preset: 'month', from: null, to: null,
+      search: '', convFilter: 'all', minC: 0, maxC: null,
+      sortBy: 'arrivals', sortDir: 'desc', limit: 25,
+    };
+    let cache = null;
+    let lastLoadTime = null;
+
+    // ---------- Авторизация ----------
     async function sha256(text) {
       const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
       return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
     }
-
     async function login() {
       const pw = document.getElementById('pw').value;
       if (await sha256(pw) === await sha256(ADMIN_PASSWORD)) {
@@ -133,13 +222,11 @@
         document.getElementById('loginErr').textContent = 'Неверный пароль';
       }
     }
-
     function showApp() {
       document.getElementById('loginPanel').style.display = 'none';
       document.getElementById('app').style.display = 'block';
       load();
     }
-
     function showTab(name) {
       document.getElementById('sectLinks').classList.toggle('active', name === 'links');
       document.getElementById('sectStats').classList.toggle('active', name === 'stats');
@@ -147,14 +234,7 @@
       document.getElementById('tabStats').classList.toggle('active', name === 'stats');
     }
 
-    function setPeriod(btn) {
-      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
-      btn.classList.add('active');
-      periodDays = Number(btn.dataset.days);
-      render();
-    }
-
-    // --- Конструктор ссылок ---
+    // ---------- Конструктор ссылок ----------
     function build() {
       const blogger = document.getElementById('blogger').value.trim();
       if (!blogger) { document.getElementById('blogger').focus(); return; }
@@ -170,107 +250,295 @@
       });
     }
 
-    // --- Статистика ---
+    // ---------- Период ----------
+    function periodBounds() {
+      if (state.preset === 'custom') {
+        const from = state.from ? new Date(state.from + 'T00:00:00').getTime() : 0;
+        const to = state.to ? new Date(state.to + 'T23:59:59').getTime() : Infinity;
+        return { from, to };
+      }
+      if (state.preset === 'day') {
+        const d = new Date(); d.setHours(0, 0, 0, 0);
+        return { from: d.getTime(), to: Infinity };
+      }
+      const days = PRESET_DAYS[state.preset] ?? 30;
+      return { from: days === 0 ? 0 : Date.now() - days * DAY, to: Infinity };
+    }
+    function periodLabel() {
+      if (state.preset === 'custom') {
+        return `${state.from || '…'} — ${state.to || '…'}`;
+      }
+      return PRESET_NAMES[state.preset];
+    }
+    function setPeriod(btn) {
+      state.preset = btn.dataset.p;
+      state.from = state.to = null;
+      document.getElementById('dateFrom').value = '';
+      document.getElementById('dateTo').value = '';
+      document.querySelectorAll('.periods .chip[data-p]').forEach(c => c.classList.toggle('active', c === btn));
+      render();
+    }
+    function setCustom() {
+      state.from = document.getElementById('dateFrom').value || null;
+      state.to = document.getElementById('dateTo').value || null;
+      state.preset = 'custom';
+      document.querySelectorAll('.periods .chip[data-p]').forEach(c => c.classList.remove('active'));
+      render();
+    }
+    function resetPeriod() {
+      state.preset = 'month'; state.from = state.to = null;
+      document.getElementById('dateFrom').value = '';
+      document.getElementById('dateTo').value = '';
+      document.querySelectorAll('.periods .chip[data-p]').forEach(c => c.classList.toggle('active', c.dataset.p === 'month'));
+      render();
+    }
+
+    // ---------- Данные ----------
     async function load() {
       if (!FIREBASE_DB_URL || FIREBASE_DB_URL.startsWith('__')) {
         document.getElementById('tableWrap').innerHTML = '<div class="empty">База данных не подключена</div>';
         return;
       }
+      const btn = document.getElementById('refreshBtn');
+      btn.disabled = true; btn.textContent = 'Загрузка...';
       document.getElementById('tableWrap').innerHTML = '<div class="empty">Загрузка...</div>';
-      const res = await fetch(`${FIREBASE_DB_URL}/events.json`);
-      cache = await res.json() || {};
+      try {
+        const res = await fetch(`${FIREBASE_DB_URL}/events.json`);
+        cache = await res.json() || {};
+        lastLoadTime = new Date();
+      } finally {
+        btn.disabled = false; btn.textContent = 'Обновить данные';
+      }
       render();
+    }
+
+    function aggregate() {
+      const { from, to } = periodBounds();
+      const stats = {};
+      let totalEvents = 0;
+      for (const [key, e] of Object.entries(cache)) {
+        if (e.t < from || e.t > to) continue;
+        totalEvents++;
+        if (!stats[e.b]) stats[e.b] = { b: e.b, arr: 0, ozon: 0, wb: 0, site: 0, keys: [], lastT: 0, days: new Map() };
+        const s = stats[e.b];
+        s.keys.push(key);
+        s.lastT = Math.max(s.lastT, e.t);
+        const dstr = new Date(e.t).toLocaleDateString('ru-RU');
+        if (!s.days.has(dstr)) s.days.set(dstr, { arr: 0, clicks: 0 });
+        if (e.type === 'arrival') { s.arr++; s.days.get(dstr).arr++; }
+        if (e.type === 'click' && e.ch) { s[e.ch] = (s[e.ch] || 0) + 1; s.days.get(dstr).clicks++; }
+      }
+      for (const s of Object.values(stats)) s.conv = s.ozon + s.wb + s.site;
+      return { stats, totalEvents };
+    }
+
+    // ---------- Фильтры и сортировка ----------
+    let searchTimer = null;
+    function onSearch() {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
+        state.search = document.getElementById('search').value.trim().toLowerCase();
+        render();
+      }, 250);
+    }
+    function onRange() {
+      let min = Math.max(0, Number(document.getElementById('minC').value) || 0);
+      let max = document.getElementById('maxC').value === '' ? null : Math.max(0, Number(document.getElementById('maxC').value));
+      if (max !== null && min > max) [min, max] = [max, min]; // если «от» больше «до» — меняем местами
+      document.getElementById('minC').value = min;
+      document.getElementById('maxC').value = max === null ? '' : max;
+      state.minC = min; state.maxC = max;
+      render();
+    }
+    function toggleDir() {
+      state.sortDir = state.sortDir === 'desc' ? 'asc' : 'desc';
+      document.getElementById('dirBtn').textContent = state.sortDir === 'desc' ? '↓ По убыванию' : '↑ По возрастанию';
+      render();
+    }
+    function headerSort(key) {
+      if (state.sortBy === key) toggleDir();
+      else { state.sortBy = key; render(); }
+      document.getElementById('sortBy').value = key;
+    }
+
+    function filtered(list) {
+      return list.filter(s => {
+        if (state.search && !s.b.toLowerCase().includes(state.search)) return false;
+        if (s.arr < state.minC) return false;
+        if (state.maxC !== null && s.arr > state.maxC) return false;
+        switch (state.convFilter) {
+          case 'with_conv': return s.conv > 0;
+          case 'without_conv': return s.arr > 0 && s.conv === 0;
+          case 'no_clicks': return s.arr === 0;
+          case 'ozon': case 'wb': case 'site': return s[state.convFilter] > 0;
+          default: return true;
+        }
+      });
+    }
+    function sorted(list) {
+      const dir = state.sortDir === 'desc' ? -1 : 1;
+      const val = s => state.sortBy === 'name' ? s.b
+        : state.sortBy === 'cr' ? (s.arr > 0 ? s.conv / s.arr : -1)
+        : s[state.sortBy];
+      return [...list].sort((a, b) => {
+        const va = val(a), vb = val(b);
+        if (typeof va === 'string') return va.localeCompare(vb) * dir;
+        return (va - vb) * dir;
+      });
+    }
+
+    // ---------- Рендер ----------
+    const fmtCr = s => s.arr > 0 ? Math.round(s.conv / s.arr * 1000) / 10 : null;
+    const chCr = (n, s) => s.arr > 0 ? Math.round(n / s.arr * 1000) / 10 : 0;
+    const crClass = v => v === null ? 'cr0' : v >= 20 ? 'crHi' : v === 0 ? 'cr0' : 'crMid';
+
+    function topChannel(s) {
+      const pairs = [['ozon', s.ozon], ['wb', s.wb], ['site', s.site]].filter(([, n]) => n > 0);
+      if (!pairs.length) return '<span class="meta">—</span>';
+      const max = Math.max(...pairs.map(([, n]) => n));
+      const tops = pairs.filter(([, n]) => n === max);
+      if (tops.length === 1) return `<span class="top ${tops[0][0]}">${CHANNEL_NAMES[tops[0][0]]} · ${max}</span>`;
+      return tops.map(([c]) => `<span class="top ${c}">${CHANNEL_NAMES[c]}</span>`).join(' ') + ` · ${max}`;
     }
 
     function render() {
       if (cache === null) return;
-      const cutoff = Date.now() - periodDays * 24 * 60 * 60 * 1000;
-      const minArr = Math.max(0, Number(document.getElementById('minArr').value) || 0);
-      const sortBy = document.getElementById('sortBy').value;
+      const { stats, totalEvents } = aggregate();
+      const all = Object.values(stats);
+      const list = sorted(filtered(all));
 
-      const stats = {};
-      let totalEvents = 0;
-      for (const [key, e] of Object.entries(cache)) {
-        if (e.t < cutoff) continue;
-        totalEvents++;
-        if (!stats[e.b]) stats[e.b] = { arrivals: 0, ch: { ozon: 0, wb: 0, site: 0 }, keys: [] };
-        stats[e.b].keys.push(key);
-        if (e.type === 'arrival') stats[e.b].arrivals++;
-        if (e.type === 'click' && e.ch) stats[e.b].ch[e.ch] = (stats[e.b].ch[e.ch] || 0) + 1;
+      // KPI
+      const t = { arr: 0, conv: 0, ozon: 0, wb: 0, site: 0 };
+      for (const s of all) { t.arr += s.arr; t.conv += s.conv; t.ozon += s.ozon; t.wb += s.wb; t.site += s.site; }
+      const tCr = t.arr > 0 ? Math.round(t.conv / t.arr * 1000) / 10 : 0;
+      const share = n => t.arr > 0 ? Math.round(n / t.arr * 100) + '%' : '0%';
+      const active = all.filter(s => s.arr > 0).length;
+      document.getElementById('kpi').innerHTML = `
+        <div class="kpi"><div class="lbl">Переходов</div><div class="val">${t.arr}</div><div class="sub2">за ${periodLabel()}</div></div>
+        <div class="kpi"><div class="lbl">Конверсий</div><div class="val">${t.conv}</div><div class="sub2">${share(t.conv)} от переходов</div></div>
+        <div class="kpi"><div class="lbl">Общий CR</div><div class="val">${tCr}%</div><div class="sub2">&nbsp;</div></div>
+        <div class="kpi"><div class="lbl">Ozon</div><div class="val">${t.ozon}</div><div class="sub2">${share(t.ozon)}</div></div>
+        <div class="kpi"><div class="lbl">Wildberries</div><div class="val">${t.wb}</div><div class="sub2">${share(t.wb)}</div></div>
+        <div class="kpi"><div class="lbl">Сайт</div><div class="val">${t.site}</div><div class="sub2">${share(t.site)}</div></div>
+        <div class="kpi"><div class="lbl">Активных блогеров</div><div class="val">${active}</div><div class="sub2">из ${all.length}</div></div>`;
+
+      // Таблица
+      const shown = list.slice(0, state.limit);
+      if (!shown.length) {
+        document.getElementById('tableWrap').innerHTML = '<div class="empty">Нет данных за период или ничего не найдено по фильтрам</div>';
+      } else {
+        const sortMark = k => state.sortBy === k ? (state.sortDir === 'desc' ? ' ↓' : ' ↑') : '';
+        let html = `<table><tr>
+          <th onclick="headerSort('name')">Блогер${sortMark('name')}</th>
+          <th class="num" onclick="headerSort('arrivals')">Переходы${sortMark('arrivals')}</th>
+          <th class="num" onclick="headerSort('ozon')">Ozon${sortMark('ozon')}</th>
+          <th class="num" onclick="headerSort('wb')">WB${sortMark('wb')}</th>
+          <th class="num" onclick="headerSort('site')">Сайт${sortMark('site')}</th>
+          <th class="num" onclick="headerSort('conv')">Конверсии${sortMark('conv')}</th>
+          <th class="num" onclick="headerSort('cr')">CR${sortMark('cr')}</th>
+          <th class="no-sort">Осн. канал</th><th class="no-sort"></th></tr>`;
+        for (const s of shown) {
+          const cr = fmtCr(s);
+          html += `<tr class="brow">
+            <td><b>${s.b}</b><button class="copylink" title="Копировать ссылку блогера" onclick="copyBloggerLink('${s.b}')">🔗</button></td>
+            <td class="num">${s.arr}</td>
+            <td class="num">${s.ozon} <span class="meta">(${chCr(s.ozon, s)}%)</span></td>
+            <td class="num">${s.wb} <span class="meta">(${chCr(s.wb, s)}%)</span></td>
+            <td class="num">${s.site} <span class="meta">(${chCr(s.site, s)}%)</span></td>
+            <td class="num"><b>${s.conv}</b></td>
+            <td class="num ${crClass(cr)}">${cr === null ? '—' : cr + '%'}</td>
+            <td>${topChannel(s)}</td>
+            <td class="center"><button class="det" title="Детали" onclick="openModal('${s.b}')">📈</button><button class="del" title="Удалить блогера" onclick="delBlogger('${s.b}')">×</button></td>
+          </tr>`;
+        }
+        html += `<tr class="total"><td>ИТОГО</td><td class="num">${t.arr}</td><td class="num">${t.ozon}</td><td class="num">${t.wb}</td><td class="num">${t.site}</td><td class="num">${t.conv}</td><td class="num">${tCr}%</td><td>—</td><td></td></tr>`;
+        html += '</table>';
+        document.getElementById('tableWrap').innerHTML = html;
       }
 
-      const clicksOf = s => s.ch.ozon + s.ch.wb + s.ch.site;
-      let bloggers = Object.keys(stats)
-        .filter(b => stats[b].arrivals >= minArr)
-        .sort((a, b) => sortBy === 'clicks' ? clicksOf(stats[b]) - clicksOf(stats[a]) : stats[b].arrivals - stats[a].arrivals);
-      if (!bloggers.length) {
-        document.getElementById('tableWrap').innerHTML = '<div class="empty">За выбранный период событий нет (проверьте фильтр)</div>';
-        document.getElementById('meta').textContent = '';
-        return;
-      }
+      document.getElementById('showMore').style.display = list.length > state.limit ? 'block' : 'none';
+      document.getElementById('meta').textContent =
+        `Показано ${shown.length} из ${list.length} блогеров · Событий за период: ${totalEvents}` +
+        (lastLoadTime ? ` · Обновлено ${lastLoadTime.toLocaleString('ru-RU')}` : '');
+    }
+    function showMore() { state.limit += 25; render(); }
 
-      let html = `<table><tr><th>Блогер</th><th style="text-align:right">Переходы</th><th style="text-align:right">Ozon</th><th style="text-align:right">WB</th><th style="text-align:right">Сайт</th><th>Основной канал</th><th></th></tr>`;
-      for (const b of bloggers) {
-        const s = stats[b];
-        const clicks = clicksOf(s);
-        const top = Object.entries(s.ch).sort((x, y) => y[1] - x[1])[0];
-        const topCell = clicks > 0 && top[1] > 0
-          ? `<span class="top ${top[0]}">${CHANNEL_NAMES[top[0]]} · ${top[1]}</span>`
-          : '<span class="meta">—</span>';
-        html += `<tr><td><b>${b}</b></td><td class="num">${s.arrivals}</td><td class="num">${s.ch.ozon}</td><td class="num">${s.ch.wb}</td><td class="num">${s.ch.site}</td><td>${topCell}</td><td><button class="del" onclick="delBlogger('${b}')" title="Удалить блогера и все его события">×</button></td></tr>`;
-      }
-      html += '</table>';
-      document.getElementById('tableWrap').innerHTML = html;
-      document.getElementById('meta').textContent = `Событий за период: ${totalEvents} · обновлено ${new Date().toLocaleString('ru-RU')}`;
+    function copyBloggerLink(b) {
+      navigator.clipboard.writeText(SITE + 'go.html?b=' + encodeURIComponent(b));
     }
 
-    // Удаление блогера: стираем все его события из базы
+    // ---------- Детали ----------
+    function openModal(b) {
+      const { stats } = aggregate();
+      const s = stats[b];
+      if (!s) return;
+      document.getElementById('modalTitle').textContent = 'Детали: ' + b;
+      document.getElementById('modalLink').value = SITE + 'go.html?b=' + encodeURIComponent(b);
+      const rows = [...s.days.entries()].sort((a, x) =>
+        x[0].split('.').reverse().join('-').localeCompare(a[0].split('.').reverse().join('-')));
+      let html = `<table><tr><th class="no-sort">Дата</th><th class="no-sort" style="text-align:right">Переходы</th><th class="no-sort" style="text-align:right">Клики</th></tr>`;
+      for (const [d, v] of rows) {
+        html += `<tr><td>${d}</td><td class="num">${v.arr}</td><td class="num">${v.clicks}</td></tr>`;
+      }
+      html += '</table>';
+      document.getElementById('modalBody').innerHTML = html;
+      document.getElementById('modal').classList.add('show');
+    }
+    function closeModal() { document.getElementById('modal').classList.remove('show'); }
+    function copyModalLink() { navigator.clipboard.writeText(document.getElementById('modalLink').value); }
+
+    // ---------- Удаление ----------
     async function delBlogger(b) {
-      if (!confirm(`Удалить блогера "${b}" вместе со всей его статистикой?`)) return;
+      if (!confirm(`Удалить статистику блогера "${b}"? Действие необратимо.`)) return;
       const keys = Object.entries(cache).filter(([, e]) => e.b === b).map(([k]) => k);
-      await Promise.all(keys.map(k =>
-        fetch(`${FIREBASE_DB_URL}/events/${k}.json`, { method: 'DELETE' })
-      ));
+      await Promise.all(keys.map(k => fetch(`${FIREBASE_DB_URL}/events/${k}.json`, { method: 'DELETE' })));
       await load();
     }
 
-    // Выгрузка в Excel: лист «По дням» (дата × блогер × платформы) + лист «События»
+    // ---------- Экспорт ----------
     function exportXlsx() {
       if (cache === null) { alert('Нет данных — нажмите «Обновить данные»'); return; }
-      const cutoff = Date.now() - periodDays * 24 * 60 * 60 * 1000;
-      const byDay = new Map();
-      const detail = [['Дата', 'Время', 'Блогер', 'Тип', 'Платформа']];
+      const { stats } = aggregate();
+      const list = sorted(filtered(Object.values(stats)));
+      if (!list.length) { alert('Нет данных для выгрузки'); return; }
+      const t = { arr: 0, conv: 0, ozon: 0, wb: 0, site: 0 };
+      for (const s of list) { t.arr += s.arr; t.conv += s.conv; t.ozon += s.ozon; t.wb += s.wb; t.site += s.site; }
+      const tCr = t.arr > 0 ? Math.round(t.conv / t.arr * 1000) / 10 : 0;
 
-      for (const e of Object.values(cache)) {
-        if (e.t < cutoff) continue;
-        const dt = new Date(e.t);
-        const d = dt.toLocaleDateString('ru-RU');
-        const k = d + '|' + e.b;
-        if (!byDay.has(k)) byDay.set(k, { t: e.t, d, b: e.b, arr: 0, ozon: 0, wb: 0, site: 0 });
-        const row = byDay.get(k);
-        row.t = Math.min(row.t, e.t);
-        if (e.type === 'arrival') {
-          row.arr++;
-          detail.push([d, dt.toLocaleTimeString('ru-RU'), e.b, 'Переход', '—']);
-        } else if (e.type === 'click') {
-          if (e.ch) row[e.ch] = (row[e.ch] || 0) + 1;
-          detail.push([d, dt.toLocaleTimeString('ru-RU'), e.b, 'Клик по кнопке', CHANNEL_NAMES[e.ch] || e.ch]);
-        }
-      }
+      const cr = s => s.arr > 0 ? Math.round(s.conv / s.arr * 1000) / 10 : 0;
+      const rows = [
+        ['Choco Arabica — статистика блогеров'],
+        [`Период: ${periodLabel()}`],
+        [`Выгружено: ${new Date().toLocaleString('ru-RU')}`],
+        [],
+        ['Блогер', 'Переходы', 'Ozon', 'WB', 'Сайт', 'Всего конверсий', 'CR %', 'Основной канал'],
+        ...list.map(s => {
+          const tops = [['ozon', s.ozon], ['wb', s.wb], ['site', s.site]].filter(([, n]) => n > 0);
+          const max = tops.length ? Math.max(...tops.map(([, n]) => n)) : 0;
+          const topNames = max > 0 ? tops.filter(([, n]) => n === max).map(([c]) => CHANNEL_NAMES[c]).join(' / ') : '—';
+          return [s.b, s.arr, s.ozon, s.wb, s.site, s.conv, s.arr > 0 ? cr(s) : '—', topNames];
+        }),
+        ['ИТОГО', t.arr, t.ozon, t.wb, t.site, t.conv, tCr, ''],
+      ];
 
-      const rows = [['Дата', 'Блогер', 'Переходов', 'Ozon', 'Wildberries', 'Сайт', 'Всего кликов']];
-      for (const v of [...byDay.values()].sort((a, b) => a.t - b.t)) {
-        rows.push([v.d, v.b, v.arr, v.ozon, v.wb, v.site, v.ozon + v.wb + v.site]);
-      }
-      const fname = `choco-arabica-${periodDays}d`;
-
+      const fname = `choco-arabica-${state.preset === 'custom' ? 'custom' : state.preset}`;
       if (window.XLSX) {
         const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'По дням');
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'Сводка');
+        const { from, to } = periodBounds();
+        const detail = [['Дата', 'Время', 'Блогер', 'Тип', 'Канал']];
+        for (const e of Object.values(cache)) {
+          if (e.t < from || e.t > to) continue;
+          const dt = new Date(e.t);
+          detail.push([
+            dt.toLocaleDateString('ru-RU'), dt.toLocaleTimeString('ru-RU'), e.b,
+            e.type === 'arrival' ? 'Переход' : 'Клик по кнопке',
+            e.type === 'click' ? (CHANNEL_NAMES[e.ch] || e.ch) : '—',
+          ]);
+        }
         XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(detail), 'События');
         XLSX.writeFile(wb, fname + '.xlsx');
       } else {
-        // Библиотека не загрузилась — отдаём CSV (Excel открывает без проблем)
         const csv = '﻿' + rows.map(r => r.join(';')).join('\r\n');
         const a = document.createElement('a');
         a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
