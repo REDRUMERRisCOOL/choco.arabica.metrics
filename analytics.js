@@ -1,6 +1,6 @@
 // Общая конфигурация: URL базы Firebase. После создания базы в Firebase
 // вставьте сюда ваш URL (вида https://ВАШ-ПРОЕКТ-default-rtdb.REGION.firebasedatabase.app)
-const FIREBASE_DB_URL = "__FIREBASE_DB_URL__";
+const FIREBASE_DB_URL = "https://chocoarabicautm-default-rtdb.europe-west1.firebasedatabase.app";
 
 // Пароль админ-панели (admin.html). Замените на свой.
 const ADMIN_PASSWORD = "choco2026";
