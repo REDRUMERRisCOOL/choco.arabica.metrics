@@ -6,6 +6,8 @@
   <title>Панель — ссылки и статистика блогеров</title>
   <meta name="robots" content="noindex">
   <script src="analytics.js"></script>
+  <!-- Библиотека для создания .xlsx в браузере; если не загрузится — будет CSV -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f7f2ec; color: #3a2417; min-height: 100vh; padding: 24px 16px; }
@@ -97,6 +99,7 @@
         </div>
         <div class="row" style="margin-bottom:14px">
           <button class="act" onclick="load()">Обновить данные</button>
+          <button class="act" style="background:#d4a373;color:#3a2417" onclick="exportXlsx()">Скачать Excel</button>
           <select id="sortBy" onchange="render()" style="padding:11px 12px;border:1px solid #ddd0c4;border-radius:10px;font-size:.9rem;font-family:inherit;background:#fff">
             <option value="arrivals">Сортировка: по переходам</option>
             <option value="clicks">Сортировка: по кликам</option>
@@ -229,6 +232,51 @@
         fetch(`${FIREBASE_DB_URL}/events/${k}.json`, { method: 'DELETE' })
       ));
       await load();
+    }
+
+    // Выгрузка в Excel: лист «По дням» (дата × блогер × платформы) + лист «События»
+    function exportXlsx() {
+      if (cache === null) { alert('Нет данных — нажмите «Обновить данные»'); return; }
+      const cutoff = Date.now() - periodDays * 24 * 60 * 60 * 1000;
+      const byDay = new Map();
+      const detail = [['Дата', 'Время', 'Блогер', 'Тип', 'Платформа']];
+
+      for (const e of Object.values(cache)) {
+        if (e.t < cutoff) continue;
+        const dt = new Date(e.t);
+        const d = dt.toLocaleDateString('ru-RU');
+        const k = d + '|' + e.b;
+        if (!byDay.has(k)) byDay.set(k, { t: e.t, d, b: e.b, arr: 0, ozon: 0, wb: 0, site: 0 });
+        const row = byDay.get(k);
+        row.t = Math.min(row.t, e.t);
+        if (e.type === 'arrival') {
+          row.arr++;
+          detail.push([d, dt.toLocaleTimeString('ru-RU'), e.b, 'Переход', '—']);
+        } else if (e.type === 'click') {
+          if (e.ch) row[e.ch] = (row[e.ch] || 0) + 1;
+          detail.push([d, dt.toLocaleTimeString('ru-RU'), e.b, 'Клик по кнопке', CHANNEL_NAMES[e.ch] || e.ch]);
+        }
+      }
+
+      const rows = [['Дата', 'Блогер', 'Переходов', 'Ozon', 'Wildberries', 'Сайт', 'Всего кликов']];
+      for (const v of [...byDay.values()].sort((a, b) => a.t - b.t)) {
+        rows.push([v.d, v.b, v.arr, v.ozon, v.wb, v.site, v.ozon + v.wb + v.site]);
+      }
+      const fname = `choco-arabica-${periodDays}d`;
+
+      if (window.XLSX) {
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'По дням');
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(detail), 'События');
+        XLSX.writeFile(wb, fname + '.xlsx');
+      } else {
+        // Библиотека не загрузилась — отдаём CSV (Excel открывает без проблем)
+        const csv = '﻿' + rows.map(r => r.join(';')).join('\r\n');
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+        a.download = fname + '.csv';
+        a.click();
+      }
     }
 
     if (sessionStorage.getItem('admin_ok')) showApp();
